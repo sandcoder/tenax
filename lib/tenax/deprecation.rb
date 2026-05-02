@@ -51,7 +51,7 @@ module Tenax
       private
 
       def behavior
-        case ENV["TENAX_DEPRECATION_BEHAVIOR"]
+        case ENV.fetch("TENAX_DEPRECATION_BEHAVIOR", nil)
         when "silence" then :silence
         when "raise"   then :raise
         else                :warn

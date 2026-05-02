@@ -4,7 +4,7 @@ RSpec.describe Tenax::Deprecation do
   before { described_class.reset! }
 
   around do |example|
-    original = ENV["TENAX_DEPRECATION_BEHAVIOR"]
+    original = ENV.fetch("TENAX_DEPRECATION_BEHAVIOR", nil)
     example.run
     ENV["TENAX_DEPRECATION_BEHAVIOR"] = original
   end
@@ -30,9 +30,9 @@ RSpec.describe Tenax::Deprecation do
 
     it "includes 'instead' and 'removed_in' in the message" do
       ENV["TENAX_DEPRECATION_BEHAVIOR"] = "raise"
-      expect {
+      expect do
         described_class.warn("old", instead: "new", removed_in: "2.0")
-      }.to raise_error(/Use new instead.*Will be removed in 2.0/)
+      end.to raise_error(/Use new instead.*Will be removed in 2.0/)
     end
   end
 end
