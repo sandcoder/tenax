@@ -2,6 +2,7 @@
 
 require_relative "tenax/version"
 require_relative "tenax/errors"
+require_relative "tenax/deprecation"
 require_relative "tenax/result"
 require_relative "tenax/instrumentation"
 require_relative "tenax/profile"
