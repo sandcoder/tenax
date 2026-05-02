@@ -1,4 +1,10 @@
 # frozen_string_literal: true
+require "simplecov"
+SimpleCov.start do
+  add_filter "/spec/"
+  enable_coverage :branch
+  minimum_coverage line: 90, branch: 80
+end
 
 require "tenax"
 
@@ -9,7 +15,22 @@ RSpec.configure do |config|
   # Disable RSpec exposing methods globally on `Module` and `main`
   config.disable_monkey_patching!
 
+  # Enable RSpec's "expect" syntax (rather than "should")
   config.expect_with :rspec do |c|
     c.syntax = :expect
   end
+
+  # Enable mocks with verifying behavior
+  config.mock_with :rspec do |mocks|
+    mocks.verify_partial_doubles = true
+  end
+
+  # Reset Tenax's global state between specs to prevent test pollution
+  config.before(:each) do
+    Tenax.reset!
+  end
+
+  # Random execution order to surface order-dependence bugs
+  config.order = :random
+  Kernel.srand config.seed
 end
