@@ -35,7 +35,14 @@ module Tenax
     # @return [Tenax::Profile]
     # @raise [ConfigurationError] if reading and the profile is unknown
     def profile(name, &block)
-      raise ConfigurationError, "profile name must be a Symbol, got #{name.inspect}" unless name.is_a?(Symbol)
+      unless name.is_a?(Symbol)
+        raise InvalidOptionError.new(
+          profile_name: nil,
+          option: :name,
+          value: name,
+          expected: "must be a Symbol"
+        )
+      end
 
       if block
         raise ConfigurationError, "configuration is frozen; reset! before reconfiguring" if frozen?
@@ -45,8 +52,7 @@ module Tenax
         prof
       else
         @profiles.fetch(name) do
-          known = @profiles.keys.inspect
-          raise ConfigurationError, "unknown profile #{name.inspect}. Known: #{known}"
+          raise UnknownProfileError.new(name, @profiles.keys)
         end
       end
     end

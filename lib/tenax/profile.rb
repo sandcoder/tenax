@@ -103,16 +103,24 @@ module Tenax
     def validate_max_attempts!(value)
       return if value.is_a?(Integer) && value >= 1
 
-      raise ConfigurationError,
-            "profile #{@name.inspect}: max_attempts must be a positive Integer, got #{value.inspect}"
+      raise InvalidOptionError.new(
+        profile_name: @name,
+        option: :max_attempts,
+        value: value,
+        expected: "must be a positive Integer"
+      )
     end
 
     def validate_retry_on!(error_classes)
       bad = error_classes.reject { |c| c.is_a?(Class) && c <= Exception }
       return if bad.empty?
 
-      raise ConfigurationError,
-            "profile #{@name.inspect}: retry_on arguments must be Exception subclasses, got #{bad.inspect}"
+      raise InvalidOptionError.new(
+        profile_name: @name,
+        option: :retry_on,
+        value: bad,
+        expected: "arguments must be Exception subclasses"
+      )
     end
 
     def build_backoff(strategy_or_symbol, **options)
@@ -120,15 +128,22 @@ module Tenax
       when Symbol
         klass = BACKOFF_REGISTRY[strategy_or_symbol]
         unless klass
-          raise ConfigurationError,
-                "profile #{@name.inspect}: unknown backoff strategy #{strategy_or_symbol.inspect}. " \
-                "Known: #{BACKOFF_REGISTRY.keys.inspect}"
+          raise InvalidOptionError.new(
+            profile_name: @name,
+            option: :backoff,
+            value: strategy_or_symbol,
+            expected: "must be one of #{BACKOFF_REGISTRY.keys.inspect} or an object responding to #delay_for"
+          )
         end
         klass.new(**options)
       else
         unless strategy_or_symbol.respond_to?(:delay_for)
-          raise ConfigurationError,
-                "profile #{@name.inspect}: backoff must respond to #delay_for, got #{strategy_or_symbol.inspect}"
+          raise InvalidOptionError.new(
+            profile_name: @name,
+            option: :backoff,
+            value: strategy_or_symbol,
+            expected: "must respond to #delay_for"
+          )
         end
         strategy_or_symbol
       end
