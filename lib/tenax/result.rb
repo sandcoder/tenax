@@ -35,7 +35,7 @@ module Tenax
   #   in { success: false, error: }
   #     handle(error)
   #   end
-  class Result < Data.define(:success, :value, :error, :profile_name, :attempts, :duration_ms)
+  Result = Data.define(:success, :value, :error, :profile_name, :attempts, :duration_ms) do
     # Construct a successful result.
     # @param value [Object] the value returned by the user's block
     # @param profile_name [Symbol]

@@ -71,10 +71,10 @@ module Tenax
     #   p.backoff MyCustomBackoff.new
     # @example reading
     #   p.backoff   # => current strategy instance
-    def backoff(strategy_or_symbol = UNSET, **options)
+    def backoff(strategy_or_symbol = UNSET, **)
       return @backoff if strategy_or_symbol.equal?(UNSET)
 
-      @backoff = build_backoff(strategy_or_symbol, **options)
+      @backoff = build_backoff(strategy_or_symbol, **)
       self
     end
 
@@ -123,7 +123,7 @@ module Tenax
       )
     end
 
-    def build_backoff(strategy_or_symbol, **options)
+    def build_backoff(strategy_or_symbol, **)
       case strategy_or_symbol
       when Symbol
         klass = BACKOFF_REGISTRY[strategy_or_symbol]
@@ -135,7 +135,7 @@ module Tenax
             expected: "must be one of #{BACKOFF_REGISTRY.keys.inspect} or an object responding to #delay_for"
           )
         end
-        klass.new(**options)
+        klass.new(**)
       else
         unless strategy_or_symbol.respond_to?(:delay_for)
           raise InvalidOptionError.new(
