@@ -273,6 +273,20 @@ Tenax is best when:
 - You need observability into retry behavior
 - You prefer structured failure handling over exception-based control flow
 
+## Versioning Policy
+
+Tenax follows [Semantic Versioning 2.0.0](https://semver.org/). The public
+API surface — methods, classes, and behaviors covered by semver — is
+documented above.
+
+While Tenax is on `0.x`, the API is considered stable in practice but
+subject to refinement. Breaking changes will be released as minor version
+bumps (`0.1 → 0.2`) with prominent changelog entries. Bug fixes go into
+patches (`0.1.0 → 0.1.1`).
+
+Internal classes (those marked `@api private` in YARD docs) and undocumented
+behavior may change in any release.
+
 ## Development
 
 After checking out the repo:
