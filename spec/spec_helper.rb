@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 require "simplecov"
 SimpleCov.start do
   add_filter "/spec/"
@@ -26,7 +27,7 @@ RSpec.configure do |config|
   end
 
   # Reset Tenax's global state between specs to prevent test pollution
-  config.before(:each) do
+  config.before do
     Tenax.reset!
   end
 

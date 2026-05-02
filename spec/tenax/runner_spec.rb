@@ -1,24 +1,25 @@
 # frozen_string_literal: true
 
+# A test double for instrumentation that records all events.
+class RecordingSink
+  attr_reader :events
+
+  def initialize = @events = []
+  def emit(event, payload = {}) = @events << [event, payload]
+end
+
 RSpec.describe Tenax::Runner do
   let(:profile) do
     Tenax::Profile.new(:test).tap do |p|
       p.max_attempts(3)
-      p.backoff(:constant, interval: 0.0)   # no real sleep needed
+      p.backoff(:constant, interval: 0.0) # no real sleep needed
       p.retry_on(StandardError)
     end
   end
 
-  let(:sleeper) { ->(_seconds) { } }   # records nothing, returns nothing
+  let(:sleeper) { ->(_seconds) {} } # records nothing, returns nothing
   let(:sink)    { RecordingSink.new }
   let(:runner)  { described_class.new(profile, instrumentation: sink, sleeper: sleeper) }
-
-  # A test double for instrumentation that records all events.
-  class RecordingSink
-    attr_reader :events
-    def initialize; @events = []; end
-    def emit(event, payload = {}); @events << [event, payload]; end
-  end
 
   describe "#call" do
     context "when the block succeeds on the first try" do
@@ -32,7 +33,7 @@ RSpec.describe Tenax::Runner do
       it "emits run_started, attempt_started, attempt_succeeded, run_succeeded" do
         runner.call { 42 }
         expect(sink.events.map(&:first)).to eq(
-          [:run_started, :attempt_started, :attempt_succeeded, :run_succeeded]
+          %i[run_started attempt_started attempt_succeeded run_succeeded]
         )
       end
     end
@@ -43,6 +44,7 @@ RSpec.describe Tenax::Runner do
         result = runner.call do
           attempts += 1
           raise "transient" if attempts < 3
+
           :ok
         end
 
@@ -56,6 +58,7 @@ RSpec.describe Tenax::Runner do
         runner.call do
           attempts += 1
           raise "fail" if attempts < 2
+
           :ok
         end
 
@@ -85,7 +88,7 @@ RSpec.describe Tenax::Runner do
         Tenax::Profile.new(:test).tap do |p|
           p.max_attempts(3)
           p.backoff(:constant, interval: 0.0)
-          p.retry_on(IOError)   # only IOError is retryable
+          p.retry_on(IOError) # only IOError is retryable
         end
       end
 
@@ -116,7 +119,7 @@ RSpec.describe Tenax::Runner do
 
       it "calls the sleeper with the backoff delay between attempts" do
         runner.call { raise "fail" }
-        expect(slept).to eq([0.5, 0.5])  # two sleeps for three attempts
+        expect(slept).to eq([0.5, 0.5]) # two sleeps for three attempts
       end
     end
 

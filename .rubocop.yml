@@ -1,8 +1,100 @@
+require:
+  - rubocop-rspec
+
 AllCops:
-  TargetRubyVersion: 3.0
+  TargetRubyVersion: 3.1
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - "bin/**/*"
+    - "doc/**/*"
+    - "tmp/**/*"
+    - "vendor/**/*"
+    - "Gemfile"
+    - "Rakefile"
+    - "tenax.gemspec"
+
+# ----- Layout & Style -----
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes
 
 Style/StringLiteralsInInterpolation:
   EnforcedStyle: double_quotes
+
+Style/Documentation:
+  Enabled: false  # we use YARD docstrings; RuboCop's "every class needs a comment" check is noisy with our existing convention
+
+Style/FrozenStringLiteralComment:
+  Enabled: true
+  EnforcedStyle: always
+
+Layout/LineLength:
+  Max: 120  # default is 80; modern editors handle 120 fine, and our code reads better
+
+# ----- Metrics: relax for a library with intentional density -----
+
+Metrics/MethodLength:
+  Max: 25
+  Exclude:
+    - "spec/**/*"
+
+Metrics/ClassLength:
+  Max: 200
+  Exclude:
+    - "spec/**/*"
+
+Metrics/ModuleLength:
+  Exclude:
+    - "spec/**/*"
+
+Metrics/BlockLength:
+  Exclude:
+    - "spec/**/*"  # RSpec describe/context blocks are naturally long
+    - "*.gemspec"
+
+Metrics/AbcSize:
+  Max: 25
+  Exclude:
+    - "spec/**/*"
+
+Metrics/CyclomaticComplexity:
+  Max: 10
+  Exclude:
+    - "spec/**/*"
+
+Metrics/PerceivedComplexity:
+  Max: 10
+  Exclude:
+    - "spec/**/*"
+
+# ----- Naming -----
+
+Naming/MethodParameterName:
+  AllowedNames:
+    - "by"     # for chainable predicates
+    - "id"
+    - "io"
+    - "to"
+
+# ----- RSpec-specific -----
+
+RSpec/ExampleLength:
+  Max: 15
+
+RSpec/MultipleExpectations:
+  Max: 5  # default 1 is dogmatic; for value-object specs, multiple expects are clearer
+
+RSpec/NestedGroups:
+  Max: 4
+
+RSpec/DescribedClass:
+  Enabled: true  # forces use of `described_class` instead of repeating the class name
+
+RSpec/MessageSpies:
+  EnforcedStyle: receive  # we use `expect(...).to receive(...)` style
+
+RSpec/LeakyConstantDeclaration:
+  Enabled: false  # we declare RecordingSink as a constant inside describe; flagged but intentional
+
+# ----- Lint: keep all defaults, these catch real bugs -----

@@ -7,7 +7,7 @@ RSpec.describe Tenax do
 
   describe ".configure / .run" do
     it "round-trips a successful run" do
-      Tenax.configure do |c|
+      described_class.configure do |c|
         c.profile :test do |p|
           p.max_attempts 3
           p.backoff :constant, interval: 0.0
@@ -15,26 +15,30 @@ RSpec.describe Tenax do
         end
       end
 
-      result = Tenax.run(:test) { :ok }
+      result = described_class.run(:test) { :ok }
       expect(result).to be_success
       expect(result.value).to eq(:ok)
     end
 
     it "freezes configuration on first run" do
-      Tenax.configure do |c|
+      described_class.configure do |c|
         c.profile :test do |p|
           p.max_attempts 3
           p.backoff :constant, interval: 0.0
         end
       end
 
-      Tenax.run(:test) { :ok } rescue nil
-      expect(Tenax.configuration).to be_frozen
+      begin
+        described_class.run(:test) { :ok }
+      rescue StandardError
+        nil
+      end
+      expect(described_class.configuration).to be_frozen
     end
 
     it "raises UnknownProfileError on unknown profile" do
-      Tenax.configure { |c| c.profile(:test) { |p| p.max_attempts 1 } }
-      expect { Tenax.run(:nope) { } }
+      described_class.configure { |c| c.profile(:test) { |p| p.max_attempts 1 } }
+      expect { described_class.run(:nope) { nil } }
         .to raise_error(Tenax::UnknownProfileError)
     end
   end

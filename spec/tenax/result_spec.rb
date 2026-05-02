@@ -72,8 +72,8 @@ RSpec.describe Tenax::Result do
 
     it "returns self for chaining" do
       r = described_class.success(value: 1, profile_name: :t, attempts: 1, duration_ms: 0.0)
-      expect(r.on_success { }).to equal(r)
-      expect(r.on_failure { }).to equal(r)
+      expect(r.on_success { nil }).to equal(r)
+      expect(r.on_failure { nil }).to equal(r)
     end
   end
 

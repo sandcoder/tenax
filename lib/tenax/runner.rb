@@ -37,45 +37,56 @@ module Tenax
       while attempts < @profile.max_attempts
         attempts += 1
         emit(:attempt_started, profile_name: @profile.name, attempt: attempts)
-
-        begin
-          value = block.call
-          duration_ms = elapsed_ms(start_time)
-          emit(:attempt_succeeded, profile_name: @profile.name, attempt: attempts, duration_ms: duration_ms)
-          emit(:run_succeeded, profile_name: @profile.name, attempts: attempts, duration_ms: duration_ms)
-          return Result.success(value: value, profile_name: @profile.name,
-                                attempts: attempts, duration_ms: duration_ms)
-        rescue StandardError => e
-          last_error = e
-          emit(:attempt_failed, profile_name: @profile.name, attempt: attempts, error: e)
-
-          unless retryable?(e)
-            duration_ms = elapsed_ms(start_time)
-            emit(:run_failed, profile_name: @profile.name, attempts: attempts,
-                              duration_ms: duration_ms, error: e, reason: :non_retryable)
-            return Result.failure(error: e, profile_name: @profile.name,
-                                  attempts: attempts, duration_ms: duration_ms)
-          end
-
-          if attempts >= @profile.max_attempts
-            break
-          end
-
-          delay = @profile.backoff.delay_for(attempts, previous_delay: previous_delay)
-          previous_delay = delay
-          emit(:retry_scheduled, profile_name: @profile.name, next_attempt: attempts + 1, delay_seconds: delay)
-          sleep_for(delay)
-        end
+        result, previous_delay, last_error =
+          execute_attempt(block, attempts, start_time, previous_delay)
+        return result if result
+        break if last_error && attempts >= @profile.max_attempts
       end
 
-      duration_ms = elapsed_ms(start_time)
-      emit(:run_failed, profile_name: @profile.name, attempts: attempts,
-                        duration_ms: duration_ms, error: last_error, reason: :exhausted)
-      Result.failure(error: last_error, profile_name: @profile.name,
-                     attempts: attempts, duration_ms: duration_ms)
+      exhausted_result(last_error, attempts, start_time)
     end
 
     private
+
+    def execute_attempt(block, attempts, start_time, previous_delay)
+      value = block.call
+      [success_result(value, attempts, start_time), previous_delay, nil]
+    rescue StandardError => e
+      emit(:attempt_failed, profile_name: @profile.name, attempt: attempts, error: e)
+      return [non_retryable_result(e, attempts, start_time), previous_delay, e] unless retryable?(e)
+      return [nil, previous_delay, e] if attempts >= @profile.max_attempts
+
+      new_delay = schedule_retry(attempts, previous_delay)
+      [nil, new_delay, e]
+    end
+
+    def success_result(value, attempts, start_time)
+      duration_ms = elapsed_ms(start_time)
+      emit(:attempt_succeeded, profile_name: @profile.name, attempt: attempts, duration_ms: duration_ms)
+      emit(:run_succeeded, profile_name: @profile.name, attempts: attempts, duration_ms: duration_ms)
+      Result.success(value: value, profile_name: @profile.name, attempts: attempts, duration_ms: duration_ms)
+    end
+
+    def non_retryable_result(error, attempts, start_time)
+      duration_ms = elapsed_ms(start_time)
+      emit(:run_failed, profile_name: @profile.name, attempts: attempts,
+                        duration_ms: duration_ms, error: error, reason: :non_retryable)
+      Result.failure(error: error, profile_name: @profile.name, attempts: attempts, duration_ms: duration_ms)
+    end
+
+    def exhausted_result(last_error, attempts, start_time)
+      duration_ms = elapsed_ms(start_time)
+      emit(:run_failed, profile_name: @profile.name, attempts: attempts,
+                        duration_ms: duration_ms, error: last_error, reason: :exhausted)
+      Result.failure(error: last_error, profile_name: @profile.name, attempts: attempts, duration_ms: duration_ms)
+    end
+
+    def schedule_retry(attempts, previous_delay)
+      delay = @profile.backoff.delay_for(attempts, previous_delay: previous_delay)
+      emit(:retry_scheduled, profile_name: @profile.name, next_attempt: attempts + 1, delay_seconds: delay)
+      sleep_for(delay)
+      delay
+    end
 
     def retryable?(error)
       @profile.retry_on.any? { |klass| error.is_a?(klass) }

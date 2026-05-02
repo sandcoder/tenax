@@ -30,7 +30,7 @@ RSpec.describe Tenax::Configuration do
 
     it "raises InvalidOptionError when name is not a Symbol" do
       config = described_class.new
-      expect { config.profile("stripe") { } }
+      expect { config.profile("stripe") { nil } }
         .to raise_error(Tenax::InvalidOptionError, /must be a Symbol/)
     end
 

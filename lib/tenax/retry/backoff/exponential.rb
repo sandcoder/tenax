@@ -36,6 +36,7 @@ module Tenax
           raise ArgumentError, "factor must be > 1, got #{factor}"      if factor <= 1
           raise ArgumentError, "cap must be >= base, got base=#{base}, cap=#{cap}" if cap < base
 
+          super()
           @base   = base.to_f
           @cap    = cap.to_f
           @factor = factor.to_f

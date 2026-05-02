@@ -30,9 +30,9 @@ module Tenax
     private_constant :DEFAULT_MAX_ATTEMPTS
 
     BACKOFF_REGISTRY = {
-      constant:            Retry::Backoff::Constant,
-      linear:              Retry::Backoff::Linear,
-      exponential:         Retry::Backoff::Exponential,
+      constant: Retry::Backoff::Constant,
+      linear: Retry::Backoff::Linear,
+      exponential: Retry::Backoff::Exponential,
       decorrelated_jitter: Retry::Backoff::DecorrelatedJitter
     }.freeze
     private_constant :BACKOFF_REGISTRY

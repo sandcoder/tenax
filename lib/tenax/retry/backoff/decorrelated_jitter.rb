@@ -31,6 +31,7 @@ module Tenax
           raise ArgumentError, "base must be positive, got #{base}" if base <= 0
           raise ArgumentError, "cap must be >= base, got base=#{base}, cap=#{cap}" if cap < base
 
+          super()
           @base   = base.to_f
           @cap    = cap.to_f
           @random = random
@@ -51,7 +52,7 @@ module Tenax
           # we just return base; no random range to draw from.
           return @base if upper <= @base
 
-          @base + @random.rand * (upper - @base)
+          @base + (@random.rand * (upper - @base))
         end
       end
     end

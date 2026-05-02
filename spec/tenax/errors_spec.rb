@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe "Tenax error hierarchy" do
+RSpec.describe "Tenax error hierarchy" do # rubocop:disable RSpec/DescribeClass
   it "roots all errors at Tenax::Error" do
     [
       Tenax::ConfigurationError,
@@ -21,11 +21,11 @@ RSpec.describe "Tenax error hierarchy" do
   end
 
   describe Tenax::UnknownProfileError do
-    let(:error) { described_class.new(:nope, [:stripe, :s3]) }
+    let(:error) { described_class.new(:nope, %i[stripe s3]) }
 
     it "carries profile_name and known_profiles" do
       expect(error.profile_name).to eq(:nope)
-      expect(error.known_profiles).to eq([:stripe, :s3])
+      expect(error.known_profiles).to eq(%i[stripe s3])
     end
 
     it "produces a helpful message" do
@@ -56,15 +56,13 @@ RSpec.describe "Tenax error hierarchy" do
 
     it "preserves cause when raised inside a rescue" do
       begin
-        begin
-          raise StandardError, "underlying"
-        rescue
-          raise described_class.new(profile_name: :s, attempts: 3)
-        end
-      rescue Tenax::RetryLimitExceeded => e
-        expect(e.cause).to be_a(StandardError)
-        expect(e.cause.message).to eq("underlying")
+        raise StandardError, "underlying"
+      rescue StandardError
+        raise described_class.new(profile_name: :s, attempts: 3)
       end
+    rescue described_class => e
+      expect(e.cause).to be_a(StandardError)
+      expect(e.cause.message).to eq("underlying")
     end
   end
 end

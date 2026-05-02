@@ -37,7 +37,7 @@ module Tenax
   class InvalidOptionError < ConfigurationError
     attr_reader :profile_name, :option, :value
 
-    def initialize(profile_name: nil, option:, value:, expected:)
+    def initialize(option:, value:, expected:, profile_name: nil)
       @profile_name = profile_name
       @option = option
       @value = value

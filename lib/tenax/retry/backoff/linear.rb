@@ -24,8 +24,9 @@ module Tenax
         # @raise [ArgumentError] if base is negative or cap is negative
         def initialize(base:, cap: nil)
           raise ArgumentError, "base must be non-negative, got #{base}" if base.negative?
-          raise ArgumentError, "cap must be non-negative, got #{cap}" if cap && cap.negative?
+          raise ArgumentError, "cap must be non-negative, got #{cap}" if cap&.negative?
 
+          super()
           @base = base.to_f
           @cap  = cap&.to_f
           freeze

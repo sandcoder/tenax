@@ -20,6 +20,7 @@ module Tenax
         def initialize(interval:)
           raise ArgumentError, "interval must be non-negative, got #{interval}" if interval.negative?
 
+          super()
           @interval = interval.to_f
           freeze
         end

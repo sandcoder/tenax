@@ -53,9 +53,9 @@ module Tenax
     # @param profile_name [Symbol] the profile name
     # @yield the operation to execute
     # @return [Tenax::Result]
-    def run(profile_name, &block)
+    def run(profile_name, &)
       configuration.finalize! unless configuration.frozen?
-      Runner.new(configuration.profile(profile_name)).call(&block)
+      Runner.new(configuration.profile(profile_name)).call(&)
     end
   end
 end
