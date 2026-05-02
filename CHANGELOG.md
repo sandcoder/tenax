@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Initial release.
+- Requires Ruby 3.2 or later.
 - `Tenax.run(profile_name) { ... }` returns a structured `Tenax::Result`.
 - Configuration DSL via `Tenax.configure` with named profiles.
 - Backoff strategies: `:constant`, `:linear`, `:exponential`, `:decorrelated_jitter`.

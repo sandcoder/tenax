@@ -51,7 +51,7 @@ Then `bundle install`. Or install directly:
 gem install tenax
 ```
 
-Requires Ruby 3.1 or later.
+Requires Ruby 3.2 or later.
 
 ## Quick Start
 

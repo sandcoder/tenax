@@ -20,7 +20,7 @@ Gem::Specification.new do |spec|
   spec.homepage    = "https://github.com/sandcoder/tenax"
   spec.license     = "MIT"
 
-  spec.required_ruby_version = ">= 3.1.0"
+  spec.required_ruby_version = ">= 3.2.0"
 
   spec.metadata["source_code_uri"]   = "https://github.com/sandcoder/tenax"
   spec.metadata["changelog_uri"]     = "https://github.com/sandcoder/tenax/blob/main/CHANGELOG.md"
